@@ -3,21 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="وب‌سایت شخصی عیسی بلوچی، توسعه‌دهندهٔ مستقل اندروید. معرفی برنامه‌ها و لینک دریافت از کافه‌بازار.">
-  <title>عیسی بلوچی | اپلیکیشن‌های اندروید</title>
+  <meta name="description" content="وب‌سایت شخصی عیسی بلوچی؛ اپلیکیشن‌های اندروید، موزیک‌های بلوچی و راه‌های ارتباطی.">
+  <title>عیسی بلوچی | برنامه‌ها و موزیک‌ها</title>
 
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
+
+  <script>
+    (() => {
+      let theme;
+      try { theme = localStorage.getItem('essa-theme'); } catch {}
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
 
   <style>
     :root {
       color-scheme: light;
       --bg: #f1f5fb;
-      --card: #ffffff;
+      --card: #fff;
       --text: #14243d;
       --muted: #52637b;
-      --line: #d7e1ee;
+      --line: #d9e2ee;
       --accent: #2054bc;
       --soft: #eaf0fc;
+      --button: #2054bc;
     }
 
     :root[data-theme="dark"] {
@@ -27,8 +40,9 @@
       --text: #edf4ff;
       --muted: #bdcadd;
       --line: #354960;
-      --accent: #a7c7ff;
+      --accent: #afcdff;
       --soft: #233956;
+      --button: #285abb;
     }
 
     * { box-sizing: border-box; }
@@ -38,22 +52,26 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font: 16px/1.75 Vazirmatn, Tahoma, sans-serif;
+      font: 16px/1.7 Vazirmatn, Tahoma, sans-serif;
     }
 
     main {
-      width: min(100%, 1140px);
+      width: min(100%, 1150px);
       margin-inline: auto;
-      padding: 18px clamp(12px, 3vw, 32px) 42px;
+      padding: 18px clamp(12px, 3vw, 32px) 40px;
     }
 
     h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(22px, 4vw, 32px); line-height: 1.4; }
+    h2 { font-size: clamp(20px, 3vw, 26px); }
+    h3 { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
+    a { color: var(--accent); }
     button, input { font: inherit; }
     button, a { touch-action: manipulation; }
-    a { color: var(--accent); }
+    button { cursor: pointer; }
     :focus-visible { outline: 3px solid #689df5; outline-offset: 3px; }
 
-    .bar, .section-head, .tools, .app-head, .actions {
+    .bar, .section-head, .tools, .nav, .actions, .app-head {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -62,26 +80,27 @@
     .bar, .section-head {
       justify-content: space-between;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    h1 { font-size: clamp(20px, 4vw, 28px); line-height: 1.4; }
-    h2 { font-size: clamp(20px, 3vw, 26px); }
-    .role, .subtitle, .description, .meta, .secondary-name { color: var(--muted); }
-    .role, .subtitle { font-size: 14px; }
+    .role, .subtitle, .description, .meta, .secondary { color: var(--muted); }
+    .role, .subtitle, .description { font-size: 14px; }
 
-    button, input {
+    .tools button, #search, .nav a {
       min-height: 44px;
-      padding: 7px 12px;
-      color: var(--text);
-      background: var(--card);
+      padding: 7px 13px;
       border: 1px solid var(--line);
       border-radius: 10px;
+      color: var(--text);
+      background: var(--card);
     }
 
-    button { cursor: pointer; }
+    .tools button { font-size: 14px; }
     #theme { min-width: 44px; font-size: 19px; }
-    #search { width: min(100%, 270px); }
+    .nav { flex-wrap: wrap; margin: 0 0 16px; }
+    .nav a { text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav a:hover { background: var(--soft); }
+    #search { width: min(100%, 280px); }
 
     .banner {
       display: block;
@@ -91,24 +110,26 @@
       border-radius: 16px;
     }
 
+    .section { margin-top: 28px; scroll-margin-top: 12px; }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
 
-    .card {
+    .card, .panel {
       min-width: 0;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
       border: 1px solid var(--line);
       border-radius: 15px;
       background: var(--card);
     }
 
+    .card { display: flex; flex-direction: column; padding: 15px; }
+    .panel { padding: 16px; }
     .app-head { align-items: flex-start; }
     .app-head > div { min-width: 0; }
+
     .icon, .fallback {
       width: 48px;
       height: 48px;
@@ -126,9 +147,9 @@
       font-weight: 800;
     }
 
-    h3 { font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
-    .secondary-name { display: block; font-size: 12px; overflow-wrap: anywhere; }
-    .description { margin: 12px 0; font-size: 14px; }
+    .secondary { display: block; font-size: 12px; overflow-wrap: anywhere; }
+    .description { margin: 12px 0; }
+
     .meta {
       margin-top: auto;
       padding-top: 9px;
@@ -136,331 +157,545 @@
       font-size: 12px;
     }
 
-    .actions { flex-wrap: wrap; margin-top: 10px; }
-    .actions a {
+    .actions { flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .actions a, .stats-link {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       min-height: 44px;
       font-size: 13px;
     }
 
-    .download {
-      padding: 7px 14px;
+    .btn {
+      justify-content: center;
+      padding: 7px 13px;
       border-radius: 9px;
-      color: #fff;
-      background: #2054bc;
+      color: white;
+      background: var(--button);
       font-weight: 700;
       text-decoration: none;
     }
 
-    #empty { padding: 20px 0; color: var(--muted); }
+    .btn.secondary-btn { background: var(--soft); color: var(--accent); }
+
+    .track { padding: 0; overflow: hidden; }
+    .track-body { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+    .track-body h3 { margin-bottom: auto; }
+    .media { position: relative; aspect-ratio: 16 / 9; background: #102037; }
+
+    .media img, .media iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: 0;
+    }
+
+    .play {
+      position: absolute;
+      inset: 0;
+      width: 58px;
+      height: 48px;
+      margin: auto;
+      padding: 0;
+      border: 1px solid #ffffff80;
+      border-radius: 13px;
+      background: #112641e8;
+      color: white;
+      font-size: 22px;
+    }
+
+    audio { display: block; width: 100%; margin-top: 12px; }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .contact-link {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: var(--soft);
+      text-decoration: none;
+    }
+
+    .contact-link bdi { color: var(--muted); overflow-wrap: anywhere; }
+    .stats { justify-content: center; align-items: center; gap: 10px; text-align: center; }
+    .stats img { display: block; width: 150px; max-width: 100%; border-radius: 8px; }
+    #empty { margin-top: 14px; color: var(--muted); }
 
     @media (max-width: 850px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 560px) {
-      .grid { grid-template-columns: 1fr; gap: 10px; }
-      .section-head { align-items: stretch; flex-direction: column; }
+      main { padding-top: 12px; }
+      .grid, .contact-grid { grid-template-columns: 1fr; }
+      .section-head { flex-direction: column; align-items: stretch; }
       #search { width: 100%; }
-      .card { padding: 14px; }
+      .nav { gap: 6px; }
     }
   </style>
-
-  <script>
-    (() => {
-      let theme;
-      try { theme = localStorage.getItem('essa-theme'); } catch {}
-      document.documentElement.dataset.theme =
-        theme === 'light' || theme === 'dark'
-          ? theme
-          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    })();
-  </script>
 </head>
 
 <body>
-  <main>
-    <header class="bar">
+<main>
+  <header class="bar">
+    <div>
+      <h1 data-fa="عیسی بلوچی" data-en="Essa Baluchi">عیسی بلوچی</h1>
+      <p class="role" data-fa="توسعه‌دهندهٔ مستقل اندروید" data-en="Independent Android developer">توسعه‌دهندهٔ مستقل اندروید</p>
+    </div>
+    <div class="tools">
+      <button id="language" type="button" lang="en">English</button>
+      <button id="theme" type="button" aria-label="حالت تاریک" aria-pressed="false">☾</button>
+    </div>
+  </header>
+
+  <nav class="nav" id="nav" aria-label="بخش‌های سایت">
+    <a href="#apps" data-fa="برنامه‌ها" data-en="Apps">برنامه‌ها</a>
+    <a href="#music" data-fa="موزیک‌ها" data-en="Music">موزیک‌ها</a>
+    <a href="#contact" data-fa="تماس" data-en="Contact">تماس</a>
+  </nav>
+
+  <img id="banner" class="banner"
+       src="https://tmjet.org/linktofile/stream/kxXhEbkRxnqNBjKV/photo_1795343349.jpg"
+       alt="بنر عیسی بلوچی، اینستاگرام essa_balouchi" fetchpriority="high">
+
+  <noscript>برای نمایش فهرست برنامه‌ها و موزیک‌ها، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+
+  <section class="section" id="apps" aria-labelledby="apps-title">
+    <header class="section-head">
       <div>
-        <h1 data-fa="عیسی بلوچی" data-en="Essa Baluchi">عیسی بلوچی</h1>
-        <p class="role" data-fa="توسعه‌دهندهٔ مستقل اندروید" data-en="Independent Android developer">توسعه‌دهندهٔ مستقل اندروید</p>
+        <h2 id="apps-title" data-fa="اپلیکیشن‌های من" data-en="My applications">اپلیکیشن‌های من</h2>
+        <p class="subtitle" data-fa="نسخه‌های رسمی منتشرشده در کافه‌بازار" data-en="Official releases on Cafe Bazaar">نسخه‌های رسمی منتشرشده در کافه‌بازار</p>
       </div>
-      <div class="tools">
-        <button id="language" type="button" lang="en">English</button>
-        <button id="theme" type="button" aria-label="حالت تاریک" aria-pressed="false">☾</button>
+      <input id="search" type="search" dir="auto" aria-label="جست‌وجوی برنامه" placeholder="جست‌وجوی برنامه…">
+    </header>
+    <div class="grid" id="apps-grid"></div>
+    <p id="empty" role="status" hidden></p>
+  </section>
+
+  <section class="section" id="music" aria-labelledby="music-title">
+    <header class="section-head">
+      <div>
+        <h2 id="music-title" data-fa="موزیک‌های من" data-en="My music">موزیک‌های من</h2>
+        <p class="subtitle" data-fa="قطعه‌هایی که با کمک هوش مصنوعی ساختم" data-en="Tracks I made with the help of AI">قطعه‌هایی که با کمک هوش مصنوعی ساختم</p>
       </div>
     </header>
 
-    <img id="banner" class="banner"
-         src="https://tmjet.org/linktofile/stream/kxXhEbkRxnqNBjKV/photo_1795343349.jpg"
-         alt="بنر عیسی بلوچی، اینستاگرام essa_balouchi" fetchpriority="high">
+    <div class="grid" id="music-grid">
+      <aside class="card stats" id="stats" aria-labelledby="stats-title">
+        <h3 id="stats-title" data-fa="آمار بازدید" data-en="Visitor statistics">آمار بازدید</h3>
+        <a href="https://www.stats4u.net/live/1002482995" target="_blank" rel="noopener">
+          <img id="counter"
+               src="https://www.stats4u.net/c/1002482995-950.png?form=panel&amp;pal=indigo&amp;el=1,2,4,5,6,3"
+               alt="نمایش آمار بازدید">
+        </a>
+        <a class="stats-link" href="https://www.stats4u.net/live/1002482995" target="_blank" rel="noopener"
+           data-fa="مشاهدهٔ جزئیات آمار" data-en="View detailed statistics">مشاهدهٔ جزئیات آمار</a>
+      </aside>
+    </div>
+  </section>
 
-    <section aria-labelledby="apps-title">
-      <header class="section-head">
-        <div>
-          <h2 id="apps-title" data-fa="اپلیکیشن‌های من" data-en="My applications">اپلیکیشن‌های من</h2>
-          <p class="subtitle" data-fa="نسخه‌های رسمی منتشرشده در کافه‌بازار" data-en="Official releases on Cafe Bazaar">نسخه‌های رسمی منتشرشده در کافه‌بازار</p>
-        </div>
-        <input id="search" type="search" dir="auto" aria-label="جست‌وجوی برنامه" placeholder="جست‌وجوی برنامه…">
-      </header>
+  <section class="section panel" id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title" data-fa="تماس با من" data-en="Contact me">تماس با من</h2>
+    <div class="contact-grid">
+      <a class="contact-link" href="mailto:essa2701@gmail.com">
+        <strong data-fa="ایمیل" data-en="Email">ایمیل</strong>
+        <bdi dir="ltr">essa2701@gmail.com</bdi>
+      </a>
+      <a class="contact-link" href="https://www.instagram.com/essa_balouchi/" target="_blank" rel="noopener noreferrer">
+        <strong data-fa="اینستاگرام" data-en="Instagram">اینستاگرام</strong>
+        <bdi dir="ltr">@essa_balouchi</bdi>
+      </a>
+    </div>
+  </section>
+</main>
 
-      <div id="grid" class="grid"></div>
-      <p id="empty" role="status" hidden></p>
-      <noscript>برای نمایش فهرست برنامه‌ها، جاوااسکریپت مرورگر را فعال کنید.</noscript>
-    </section>
-  </main>
-
-  <template id="card-template">
-    <article class="card">
-      <div class="app-head">
-        <img class="icon" alt="" width="48" height="48" loading="lazy">
-        <span class="fallback" aria-hidden="true" hidden></span>
-        <div>
-          <h3></h3>
-          <small class="secondary-name" lang="en" dir="ltr"></small>
-        </div>
+<template id="app-template">
+  <article class="card">
+    <div class="app-head">
+      <img class="icon" width="48" height="48" loading="lazy" alt="">
+      <span class="fallback" aria-hidden="true" hidden></span>
+      <div>
+        <h3></h3>
+        <small class="secondary" lang="en" dir="ltr"></small>
       </div>
-      <p class="description"></p>
-      <p class="meta"></p>
+    </div>
+    <p class="description"></p>
+    <p class="meta"></p>
+    <div class="actions">
+      <a class="btn bazaar" target="_blank" rel="noopener noreferrer"></a>
+      <a class="privacy" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </article>
+</template>
+
+<template id="track-template">
+  <article class="card track">
+    <div class="media"></div>
+    <div class="track-body">
+      <h3 dir="auto"></h3>
       <div class="actions">
-        <a class="download" target="_blank" rel="noopener noreferrer"></a>
-        <a class="privacy" target="_blank" rel="noopener noreferrer"></a>
+        <a class="btn watch" target="_blank" rel="noopener noreferrer"></a>
+        <a class="btn secondary-btn download" target="_blank" rel="noopener noreferrer" download></a>
       </div>
-    </article>
-  </template>
+      <audio controls preload="none" dir="ltr"></audio>
+    </div>
+  </article>
+</template>
 
-  <script>
-    (() => {
-      'use strict';
+<script>
+(() => {
+  'use strict';
 
-      const apps = [
-        {
-          id: 'com.balochi.keyboard',
-          icon: '308dfd0e-d6f1-4914-930e-f121234ec766',
-          fa: 'کیبورد بلوچی', en: 'Balochi Keyboard',
-          version: '1.1', size: 6, price: 'free',
-          privacy: 'https://sites.google.com/view/essa-balouchi/privacy-balochi-keyboard',
-          descFa: 'تایپ بلوچی، فارسی، انگلیسی و اردو با کلیپ‌بورد، ترجمه، تایپ صوتی و پس‌زمینهٔ دلخواه.',
-          descEn: 'Type in Balochi, Persian, English and Urdu with clipboard tools, translation, voice typing and custom backgrounds.'
-        },
-        {
-          id: 'com.designstory.app',
-          icon: '00aea669-0e6d-4c20-9038-1266c7ee83f5',
-          fa: 'استوری دیزاین', en: 'Design Story',
-          version: '1.0', size: 31, price: 'inApp',
-          descFa: 'طراحی استوری با متن، تصویر، لایه و انیمیشن و گرفتن خروجی PNG، JPG و MP4.',
-          descEn: 'Design stories with text, images, layers and animation. Export PNG, JPG and MP4.'
-        },
-        {
-          id: 'quran.essa.ir',
-          icon: 'f30fb5f9-e620-4214-907f-21826473f1ab',
-          fa: 'قرآن کریم', en: 'Holy Quran',
-          version: '1.0', size: 20, price: 'free',
-          descFa: 'متن قرآن و ترجمهٔ فارسی، پخش تلاوت، دعا، اذکار و تسبیح دیجیتال.',
-          descEn: 'Read the Quran with Persian translation, recitations, prayers and a digital tasbih.'
-        },
-        {
-          id: 'com.essa.hesabyar',
-          icon: '50b6c8f9-dc46-46e9-8044-7c88c49c5a8f',
-          fa: 'حساب یار', en: 'HesabYar',
-          version: '1.0', size: 13, price: 49000,
-          descFa: 'مدیریت درآمد، هزینه، حساب‌ها، بدهی و بودجه با گزارش‌های مالی و پشتیبان‌گیری.',
-          descEn: 'Manage income, expenses, accounts, debts and budgets, with financial reports and backups.'
-        },
-        {
-          id: 'com.aistudio.vaghteshe.kxpzqm',
-          icon: '84d26ff5-0bf2-41f9-975f-c90df3432f3f',
-          fa: 'وقتشه؟!', en: 'Vaghteshe?!',
-          version: '2.0', size: 18, price: 69000,
-          descFa: 'یادآوری اقساط، پرداخت‌ها، قرارها و مناسبت‌های مهم.',
-          descEn: 'Reminders for installments, payments, appointments and important dates.'
-        },
-        {
-          id: 'qrcode.essa.ir',
-          icon: '5cdf903a-f649-4d9d-b451-e1e06275da8d',
-          fa: 'کیوآر کد', en: 'QR Code',
-          version: '1.0', size: 14, price: 'free',
-          descFa: 'ساخت، اسکن و شخصی‌سازی QR کد، ذخیرهٔ تصویر و اشتراک‌گذاری آسان.',
-          descEn: 'Create, scan and customize QR codes, then save and share them.'
-        },
-        {
-          id: 'wat.storyessa.ir',
-          icon: '2b94012d-1461-4fb2-8a6b-1f407e3d886f',
-          fa: 'دانلود وضعیت واتساپ', en: 'Status Downloader',
-          version: '1.0.0', size: 15, price: 'free',
-          descFa: 'ذخیره و اشتراک‌گذاری تصاویر و ویدیوهای وضعیت واتساپ و واتساپ بیزینس.',
-          descEn: 'Save and share locally available WhatsApp and WhatsApp Business statuses.'
-        },
-        {
-          id: 'ir.essa.chatnama',
-          icon: 'c4e1f44c-4a4a-4523-bcc6-e6edb78e2e0d',
-          fa: 'چت‌نما واتساپ', en: 'ChatNama',
-          version: '1.0', price: 'free',
-          descFa: 'نمایش فایل TXT خروجی واتساپ به شکل گفت‌وگو با جست‌وجو و مرور آفلاین پیام‌ها.',
-          descEn: 'View exported WhatsApp TXT conversations, search messages and read offline.'
-        },
-        {
-          id: 'note.essa.ir',
-          url: 'https://cafebazaar.ir/app/?id=note.essa.ir&ref=share',
-          fa: 'یادداشت دان', en: 'NoteKeeper | Yaddasht Dan',
-          size: 15, categoryFa: 'ابزارها', categoryEn: 'Tools',
-          descFa: 'دفتر یادداشت هوشمند برای ثبت یادداشت‌های طولانی، ساخت چک‌لیست و مدیریت یادآوری‌ها.',
-          descEn: 'A smart notebook for long notes, checklists and reminders.'
-        }
-      ];
+  const apps = [
+    {
+      id: 'com.balochi.keyboard',
+      icon: '308dfd0e-d6f1-4914-930e-f121234ec766',
+      fa: 'کیبورد بلوچی', en: 'Balochi Keyboard',
+      version: '1.1', size: 6, price: 'free',
+      privacy: 'https://sites.google.com/view/essa-balouchi/privacy-balochi-keyboard',
+      descFa: 'تایپ بلوچی، فارسی، انگلیسی و اردو با کلیپ‌بورد، ترجمه، تایپ صوتی و پس‌زمینهٔ دلخواه.',
+      descEn: 'Type in Balochi, Persian, English and Urdu with clipboard tools, translation, voice typing and custom backgrounds.'
+    },
+    {
+      id: 'com.designstory.app',
+      icon: '00aea669-0e6d-4c20-9038-1266c7ee83f5',
+      fa: 'استوری دیزاین', en: 'Design Story',
+      version: '1.0', size: 31, price: 'inApp',
+      descFa: 'طراحی استوری با متن، تصویر، لایه و انیمیشن و گرفتن خروجی PNG، JPG و MP4.',
+      descEn: 'Design stories with text, images, layers and animation. Export PNG, JPG and MP4.'
+    },
+    {
+      id: 'quran.essa.ir',
+      icon: 'f30fb5f9-e620-4214-907f-21826473f1ab',
+      fa: 'قرآن کریم', en: 'Holy Quran',
+      version: '1.0', size: 20, price: 'free',
+      descFa: 'متن قرآن و ترجمهٔ فارسی، پخش تلاوت، دعا، اذکار و تسبیح دیجیتال.',
+      descEn: 'Read the Quran with Persian translation, recitations, prayers and a digital tasbih.'
+    },
+    {
+      id: 'com.essa.hesabyar',
+      icon: '50b6c8f9-dc46-46e9-8044-7c88c49c5a8f',
+      fa: 'حساب یار', en: 'HesabYar',
+      version: '1.0', size: 13, price: 49000,
+      descFa: 'مدیریت درآمد، هزینه، حساب‌ها، بدهی و بودجه با گزارش‌های مالی و پشتیبان‌گیری.',
+      descEn: 'Manage income, expenses, accounts, debts and budgets, with financial reports and backups.'
+    },
+    {
+      id: 'com.aistudio.vaghteshe.kxpzqm',
+      icon: '84d26ff5-0bf2-41f9-975f-c90df3432f3f',
+      fa: 'وقتشه؟!', en: 'Vaghteshe?!',
+      version: '2.0', size: 18, price: 69000,
+      descFa: 'یادآوری اقساط، پرداخت‌ها، قرارها و مناسبت‌های مهم.',
+      descEn: 'Reminders for installments, payments, appointments and important dates.'
+    },
+    {
+      id: 'qrcode.essa.ir',
+      icon: '5cdf903a-f649-4d9d-b451-e1e06275da8d',
+      fa: 'کیوآر کد', en: 'QR Code',
+      version: '1.0', size: 14, price: 'free',
+      descFa: 'ساخت، اسکن و شخصی‌سازی QR کد، ذخیرهٔ تصویر و اشتراک‌گذاری آسان.',
+      descEn: 'Create, scan and customize QR codes, then save and share them.'
+    },
+    {
+      id: 'wat.storyessa.ir',
+      icon: '2b94012d-1461-4fb2-8a6b-1f407e3d886f',
+      fa: 'دانلود وضعیت واتساپ', en: 'Status Downloader',
+      version: '1.0.0', size: 15, price: 'free',
+      descFa: 'ذخیره و اشتراک‌گذاری تصاویر و ویدیوهای وضعیت واتساپ و واتساپ بیزینس.',
+      descEn: 'Save and share locally available WhatsApp and WhatsApp Business statuses.'
+    },
+    {
+      id: 'ir.essa.chatnama',
+      icon: 'c4e1f44c-4a4a-4523-bcc6-e6edb78e2e0d',
+      fa: 'چت‌نما واتساپ', en: 'ChatNama',
+      version: '1.0', price: 'free',
+      descFa: 'نمایش فایل TXT خروجی واتساپ به شکل گفت‌وگو با جست‌وجو و مرور آفلاین پیام‌ها.',
+      descEn: 'View exported WhatsApp TXT conversations, search messages and read offline.'
+    },
+    {
+      id: 'note.essa.ir',
+      url: 'https://cafebazaar.ir/app/?id=note.essa.ir&ref=share',
+      fa: 'یادداشت دان', en: 'NoteKeeper | Yaddasht Dan',
+      size: 15, categoryFa: 'ابزارها', categoryEn: 'Tools',
+      descFa: 'دفتر یادداشت هوشمند برای ثبت یادداشت‌های طولانی، ساخت چک‌لیست و مدیریت یادآوری‌ها.',
+      descEn: 'A smart notebook for long notes, checklists and reminders.'
+    }
+  ];
 
-      const $ = id => document.getElementById(id);
-      const root = document.documentElement;
-      const langKey = 'essa-balouchi-language';
-      let lang = 'fa';
+  const tracks = [
+    {
+      video: '_6ZBz8M7Tfg', fileId: 'WdeDKWvEVjnV8Gzi',
+      fa: 'لیلو لیل کَنا بَچیگا 🌙 | لالایی اصیل مادران بلوچ | Essa Balouchi',
+      en: 'Lilo Lil Kana Bachiga 🌙 | Traditional Balochi Lullaby | Essa Balouchi',
+      file: 'لیلو_لیل_کنا_بچیگا_لالایی_اصیل_مادران_بلوچ_Balochi_Lullaby.mp3'
+    },
+    {
+      video: 'OykRQhDo5-w', fileId: 'JWxX5BCqLqaNY9uY',
+      fa: 'آهنگ بلوچی بلوچستان منی جان ❤️ | Balochi Music | Balochistan Song',
+      en: 'Balochistan Mani Jan ❤️ | Balochi Music',
+      file: 'آهنگ_بلوچی_بلوچستان_منی_جان_Balochi_Music_Balochistan_Song.mp3'
+    },
+    {
+      video: 'zT-xEXsReUE', fileId: 'kYL2gp2rw3fXmXND',
+      fa: 'دنیا بی وفایی براسان دل مبنده آهنگ ملنگی بلوچی',
+      en: 'Donya Bi Vafayi | Balochi Malangi Song',
+      file: 'دنیا_بی_وفایی_براسان_دل_مبنده_آهنگ_ملنگی_بلوچی.mp3'
+    },
+    {
+      video: '0RdlqyiBXg8', fileId: 'iMwAHgDrRM2Ymnoc',
+      fa: '🎵 نغمه‌ای برای بنت | موزیک احساسی در وصف شهر تاریخی بلوچستان',
+      en: '🎵 A Song for Bent | Music for a Historic Town in Balochistan',
+      file: 'نغمهای_برای_بنت_موزیک_احساسی_در_وصف_شهر_تاریخی_بلوچستان.mp3'
+    },
+    {
+      video: 'Jl3rIPlL2T4', fileId: 'JNM4LSMHUUSHStBV',
+      fa: 'روستای زیبای رودگلندام تیرماه 1405',
+      en: 'Roodgolandam Village | Tir 1405',
+      file: 'روستای زیبای رودگلندام تیرماه 1405.mp3'
+    }
+  ];
 
-      try {
-        if (localStorage.getItem(langKey) === 'en') lang = 'en';
-      } catch {}
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement;
+  const langKey = 'essa-balouchi-language';
+  let lang = 'fa';
+  let activeVideo = null;
+  try { if (localStorage.getItem(langKey) === 'en') lang = 'en'; } catch {}
 
-      function save(key, value) {
-        try { localStorage.setItem(key, value); } catch {}
+  function save(key, value) {
+    try { localStorage.setItem(key, value); } catch {}
+  }
+
+  function normalize(value) {
+    return value.normalize('NFKC').toLowerCase()
+      .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک')
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[\s\u200C\u200D]+/g, '');
+  }
+
+  const appCards = apps.map(app => {
+    const el = $('app-template').content.firstElementChild.cloneNode(true);
+    const image = el.querySelector('.icon');
+    const fallback = el.querySelector('.fallback');
+
+    function useFallback() {
+      image.hidden = true;
+      fallback.hidden = false;
+    }
+
+    if (app.icon) {
+      image.addEventListener('error', useFallback, { once: true });
+      image.src = `https://s.cafebazaar.ir/images/icons/${app.id}-${app.icon}_512x512.webp`;
+    } else {
+      useFallback();
+    }
+
+    el.querySelector('.bazaar').href = app.url || `https://cafebazaar.ir/app/${app.id}`;
+    const privacy = el.querySelector('.privacy');
+    if (app.privacy) privacy.href = app.privacy;
+    else privacy.remove();
+
+    $('apps-grid').append(el);
+    const terms = [app.fa, app.en, app.id, app.descFa, app.descEn].map(normalize);
+    return { app, el, fallback, terms };
+  });
+
+  const musicCards = [];
+
+  function restorePoster(item) {
+    item.media.replaceChildren(item.poster, item.play);
+  }
+
+  function closeVideo() {
+    if (!activeVideo) return;
+    restorePoster(activeVideo);
+    activeVideo = null;
+  }
+
+  for (const track of tracks) {
+    const el = $('track-template').content.firstElementChild.cloneNode(true);
+    const media = el.querySelector('.media');
+    const audio = el.querySelector('audio');
+    const poster = document.createElement('img');
+    const play = document.createElement('button');
+    const stream = `https://tmjet.org/linktofile/stream/${track.fileId}/${encodeURIComponent(track.file)}`;
+
+    poster.alt = '';
+    poster.loading = 'lazy';
+    poster.addEventListener('error', () => { poster.hidden = true; }, { once: true });
+    poster.src = `https://i.ytimg.com/vi/${track.video}/hqdefault.jpg`;
+
+    play.className = 'play';
+    play.type = 'button';
+    play.textContent = '▶';
+
+    el.querySelector('.watch').href = `https://www.youtube.com/watch?v=${track.video}`;
+    const download = el.querySelector('.download');
+    download.href = `${stream}?dl=1`;
+    download.download = track.file;
+    audio.src = stream;
+
+    const item = { track, el, media, audio, poster, play };
+    musicCards.push(item);
+    restorePoster(item);
+
+    play.addEventListener('click', () => {
+      closeVideo();
+      for (const other of musicCards) other.audio.pause();
+
+      const frame = document.createElement('iframe');
+      frame.title = track[lang];
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.src = `https://www.youtube-nocookie.com/embed/${track.video}?autoplay=1`;
+      media.replaceChildren(frame);
+      activeVideo = item;
+      frame.focus();
+    });
+
+    audio.addEventListener('play', () => {
+      closeVideo();
+      for (const other of musicCards) {
+        if (other !== item) other.audio.pause();
+      }
+    });
+
+    $('music-grid').insertBefore(el, $('stats'));
+  }
+
+  function filterApps() {
+    const query = normalize($('search').value);
+    let found = false;
+    for (const { el, terms } of appCards) {
+      const match = terms.some(term => term.includes(query));
+      el.hidden = !match;
+      if (match) found = true;
+    }
+    $('empty').hidden = found;
+  }
+
+  function renderTheme() {
+    const dark = root.dataset.theme === 'dark';
+    const button = $('theme');
+    button.textContent = dark ? '☀' : '☾';
+    button.setAttribute('aria-pressed', String(dark));
+    button.setAttribute('aria-label', lang === 'fa' ? 'حالت تاریک' : 'Dark mode');
+    button.title = lang === 'fa'
+      ? (dark ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک')
+      : (dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+
+  function render() {
+    const fa = lang === 'fa';
+    const fmt = new Intl.NumberFormat(fa ? 'fa-IR' : 'en');
+    root.lang = lang;
+    root.dir = fa ? 'rtl' : 'ltr';
+    document.title = fa ? 'عیسی بلوچی | برنامه‌ها و موزیک‌ها' : 'Essa Baluchi | Apps and Music';
+
+    document.querySelectorAll('[data-fa][data-en]').forEach(node => {
+      node.textContent = node.dataset[lang];
+    });
+
+    $('language').textContent = fa ? 'English' : 'فارسی';
+    $('language').lang = fa ? 'en' : 'fa';
+    $('nav').setAttribute('aria-label', fa ? 'بخش‌های سایت' : 'Site sections');
+    $('banner').alt = fa ? 'بنر عیسی بلوچی، اینستاگرام essa_balouchi' : 'Essa Baluchi · Instagram @essa_balouchi';
+    $('counter').alt = fa ? 'نمایش آمار بازدید' : 'Visitor statistics panel';
+    $('search').placeholder = fa ? 'جست‌وجوی برنامه…' : 'Search apps…';
+    $('search').setAttribute('aria-label', fa ? 'جست‌وجوی برنامه' : 'Search apps');
+    $('empty').textContent = fa ? 'برنامه‌ای پیدا نشد.' : 'No apps found.';
+
+    for (const { app, el, fallback } of appCards) {
+      el.querySelector('h3').textContent = app[lang];
+      fallback.textContent = Array.from(app[lang])[0];
+
+      const secondary = el.querySelector('.secondary');
+      secondary.textContent = app.en;
+      secondary.hidden = !fa;
+
+      el.querySelector('.description').textContent = fa ? app.descFa : app.descEn;
+      const details = [];
+      if (app.version) {
+        const version = app.version.replace(/\d/g, d => fmt.format(Number(d)));
+        details.push(fa ? `نسخهٔ ${version}` : `v${version}`);
+      }
+      if (app.size) details.push(`${fmt.format(app.size)} ${fa ? 'مگابایت' : 'MB'}`);
+      if (app.categoryFa) details.push(fa ? app.categoryFa : app.categoryEn);
+
+      if (typeof app.price === 'number') {
+        details.push(`${fmt.format(app.price)} ${fa ? 'تومان' : 'tomans'}`);
+      } else if (app.price === 'free') {
+        details.push(fa ? 'رایگان' : 'Free');
+      } else if (app.price === 'inApp') {
+        details.push(fa ? 'رایگان · خرید درون‌برنامه‌ای' : 'Free · In-app purchases');
       }
 
-      function normalize(value) {
-        return value.normalize('NFKC').toLowerCase()
-          .replace(/[يى]/g, 'ی')
-          .replace(/ك/g, 'ک')
-          .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
-          .replace(/[\s\u200C\u200D]+/g, '');
-      }
+      el.querySelector('.meta').textContent = details.join(' · ');
+      const bazaar = el.querySelector('.bazaar');
+      bazaar.textContent = fa ? 'دریافت از بازار' : 'Get on Bazaar';
+      bazaar.setAttribute('aria-label', fa ? `دریافت ${app.fa} از بازار` : `Get ${app.en} on Bazaar`);
+      const privacy = el.querySelector('.privacy');
+      if (privacy) privacy.textContent = fa ? 'حریم خصوصی' : 'Privacy policy';
+    }
 
-      const cards = apps.map(app => {
-        const el = $('card-template').content.firstElementChild.cloneNode(true);
-        const image = el.querySelector('.icon');
-        const fallback = el.querySelector('.fallback');
-        const privacy = el.querySelector('.privacy');
+    for (const { track, el, audio, play } of musicCards) {
+      const name = track[lang];
+      el.querySelector('h3').textContent = name;
+      el.querySelector('.watch').textContent = fa ? 'مشاهده در یوتیوب' : 'Watch on YouTube';
+      el.querySelector('.download').textContent = fa ? 'دانلود موزیک' : 'Download MP3';
+      play.setAttribute('aria-label', `${fa ? 'پخش ویدیو' : 'Play video'} — ${name}`);
+      audio.setAttribute('aria-label', `${fa ? 'پخش صوتی' : 'Play audio'} — ${name}`);
+      const frame = el.querySelector('iframe');
+      if (frame) frame.title = name;
+    }
 
-        const useFallback = () => {
-          image.hidden = true;
-          fallback.hidden = false;
-        };
+    renderTheme();
+    filterApps();
+  }
 
-        if (app.icon) {
-          image.addEventListener('error', useFallback, { once: true });
-          image.src = `https://s.cafebazaar.ir/images/icons/${app.id}-${app.icon}_512x512.webp`;
-        } else {
-          useFallback();
-        }
+  function hideBrokenImage(img, target = img) {
+    const hide = () => { target.hidden = true; };
+    img.addEventListener('error', hide, { once: true });
+    if (img.complete && !img.naturalWidth) hide();
+  }
 
-        el.querySelector('.download').href =
-          app.url || `https://cafebazaar.ir/app/${app.id}`;
+  hideBrokenImage($('banner'));
+  hideBrokenImage($('counter'), $('counter').parentElement);
 
-        if (app.privacy) privacy.href = app.privacy;
-        else privacy.remove();
+  $('language').addEventListener('click', () => {
+    lang = lang === 'fa' ? 'en' : 'fa';
+    save(langKey, lang);
+    render();
+  });
 
-        $('grid').append(el);
-        const terms = [app.fa, app.en, app.id, app.descFa, app.descEn].map(normalize);
-        return { app, el, fallback, terms };
-      });
+  $('theme').addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    save('essa-theme', root.dataset.theme);
+    renderTheme();
+  });
 
-      function filterCards() {
-        const query = normalize($('search').value);
-        let found = false;
-        for (const { el, terms } of cards) {
-          const match = terms.some(term => term.includes(query));
-          el.hidden = !match;
-          if (match) found = true;
-        }
-        $('empty').hidden = found;
-      }
-
-      function renderTheme() {
-        const dark = root.dataset.theme === 'dark';
-        const button = $('theme');
-        button.textContent = dark ? '☀' : '☾';
-        button.setAttribute('aria-pressed', String(dark));
-        button.setAttribute('aria-label', lang === 'fa' ? 'حالت تاریک' : 'Dark mode');
-        button.title = lang === 'fa'
-          ? (dark ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک')
-          : (dark ? 'Switch to light mode' : 'Switch to dark mode');
-      }
-
-      function render() {
-        const fa = lang === 'fa';
-        const fmt = new Intl.NumberFormat(fa ? 'fa-IR' : 'en');
-        root.lang = lang;
-        root.dir = fa ? 'rtl' : 'ltr';
-        document.title = fa ? 'عیسی بلوچی | اپلیکیشن‌های اندروید' : 'Essa Baluchi | Android Apps';
-
-        document.querySelectorAll('[data-fa][data-en]').forEach(node => {
-          node.textContent = node.dataset[lang];
-        });
-
-        $('language').textContent = fa ? 'English' : 'فارسی';
-        $('language').lang = fa ? 'en' : 'fa';
-        $('banner').alt = fa
-          ? 'بنر عیسی بلوچی، اینستاگرام essa_balouchi'
-          : 'Essa Baluchi · Instagram @essa_balouchi';
-        $('search').placeholder = fa ? 'جست‌وجوی برنامه…' : 'Search apps…';
-        $('search').setAttribute('aria-label', fa ? 'جست‌وجوی برنامه' : 'Search apps');
-        $('empty').textContent = fa ? 'برنامه‌ای پیدا نشد.' : 'No apps found.';
-
-        for (const { app, el, fallback } of cards) {
-          el.querySelector('h3').textContent = app[lang];
-          fallback.textContent = Array.from(app[lang])[0];
-          const secondary = el.querySelector('.secondary-name');
-          secondary.textContent = app.en;
-          secondary.hidden = !fa;
-          el.querySelector('.description').textContent = fa ? app.descFa : app.descEn;
-
-          const details = [];
-          if (app.version) {
-            const version = app.version.replace(/\d/g, d => fmt.format(Number(d)));
-            details.push(fa ? `نسخهٔ ${version}` : `v${version}`);
-          }
-          if (app.size) details.push(`${fmt.format(app.size)} ${fa ? 'مگابایت' : 'MB'}`);
-          if (app.categoryFa) details.push(fa ? app.categoryFa : app.categoryEn);
-
-          if (typeof app.price === 'number') {
-            details.push(`${fmt.format(app.price)} ${fa ? 'تومان' : 'tomans'}`);
-          } else if (app.price === 'free') {
-            details.push(fa ? 'رایگان' : 'Free');
-          } else if (app.price === 'inApp') {
-            details.push(fa ? 'رایگان · خرید درون‌برنامه‌ای' : 'Free · In-app purchases');
-          }
-
-          el.querySelector('.meta').textContent = details.join(' · ');
-          const download = el.querySelector('.download');
-          download.textContent = fa ? 'دریافت از بازار' : 'Get on Bazaar';
-          download.setAttribute('aria-label', fa
-            ? `دریافت ${app.fa} از بازار`
-            : `Get ${app.en} on Bazaar`);
-
-          const privacy = el.querySelector('.privacy');
-          if (privacy) privacy.textContent = fa ? 'حریم خصوصی' : 'Privacy policy';
-        }
-
-        renderTheme();
-        filterCards();
-      }
-
-      const banner = $('banner');
-      banner.addEventListener('error', () => { banner.hidden = true; });
-      if (banner.complete && !banner.naturalWidth) banner.hidden = true;
-
-      $('language').addEventListener('click', () => {
-        lang = lang === 'fa' ? 'en' : 'fa';
-        save(langKey, lang);
-        render();
-      });
-
-      $('theme').addEventListener('click', () => {
-        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        save('essa-theme', root.dataset.theme);
-        renderTheme();
-      });
-
-      $('search').addEventListener('input', filterCards);
+  window.addEventListener('storage', event => {
+    if (event.key === langKey && ['en', 'fa'].includes(event.newValue)) {
+      lang = event.newValue;
       render();
-    })();
-  </script>
+    }
+    if (event.key === 'essa-theme' && ['light', 'dark'].includes(event.newValue)) {
+      root.dataset.theme = event.newValue;
+      renderTheme();
+    }
+  });
+
+  $('search').addEventListener('input', filterApps);
+  render();
+})();
+</script>
 </body>
 </html>
