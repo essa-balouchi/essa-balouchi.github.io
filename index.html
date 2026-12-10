@@ -261,6 +261,10 @@
     <a href="#contact" data-fa="تماس" data-en="Contact">تماس</a>
   </nav>
 
+  <aside id="banner-art" class="banner" hidden style="padding:clamp(20px,5vw,56px);background:linear-gradient(120deg,#19365a,#126866);color:white">
+    <strong style="font-size:clamp(24px,5vw,44px)" data-fa="عیسی بلوچی" data-en="Essa Baluchi">عیسی بلوچی</strong>
+    <div data-fa="برنامه‌های اندروید و موزیک‌های بلوچی" data-en="Android apps and Balochi music">برنامه‌های اندروید و موزیک‌های بلوچی</div>
+  </aside>
   <img id="banner" class="banner"
        src="https://tmjet.org/linktofile/stream/kxXhEbkRxnqNBjKV/photo_1795343349.jpg" referrerpolicy="no-referrer"
        alt="بنر عیسی بلوچی، اینستاگرام essa_balouchi" fetchpriority="high">
@@ -525,7 +529,9 @@
     const audio = el.querySelector('audio');
     const poster = document.createElement('img');
     const play = document.createElement('button');
-    const stream = `https://tmjet.org/linktofile/stream/${track.fileId}/${encodeURIComponent(track.file)}`;
+    const base = `https://tmjet.org/linktofile/stream/${track.fileId}/${encodeURIComponent(track.file)}`;
+    const stream = track.playUrl || base;
+    const downloadUrl = track.downloadUrl || (base + '?dl=1');
 
     poster.alt = '';
     poster.loading = 'lazy';
@@ -538,11 +544,35 @@
 
     el.querySelector('.watch').href = `https://www.youtube.com/watch?v=${track.video}`;
     const download = el.querySelector('.download');
-    download.href = `${stream}?dl=1`;
+    download.href = downloadUrl;
     download.download = track.file;
     audio.src = stream;
 
-    const item = { track, el, media, audio, poster, play };
+    const msg = document.createElement('p');
+    msg.className = 'subtitle';
+    msg.hidden = true;
+    msg.setAttribute('role','status');
+    el.querySelector('.track-body').append(msg);
+    const item = { track, el, media, audio, poster, play, msg };
+    function audioFailed() {
+      msg.hidden = false;
+      msg.textContent = lang === 'fa'
+        ? 'فایل صوتی باز نشد. برای شنیدن قطعه، «مشاهده در یوتیوب» را بزنید.'
+        : 'Audio unavailable. Use Watch on YouTube to listen.';
+    }
+    audio.addEventListener('error', audioFailed);
+    audio.addEventListener('playing', () => { msg.hidden = true; });
+    const localUrl = new URL('./track-' + (musicCards.length + 1) + '.mp3', document.baseURI);
+    // Only select a local file when the server actually serves media.
+    fetch(localUrl, { method: 'HEAD' }).then(r => {
+      if (!r.ok || !/^(audio\/|application\/octet-stream)/i.test(r.headers.get('content-type') || '')) return;
+      download.href = localUrl.href;
+      download.removeAttribute('target');
+      if (audio.paused) {
+        audio.src = localUrl.href;
+        msg.hidden = true;
+      }
+    }).catch(() => {});
     musicCards.push(item);
     restorePoster(item);
 
@@ -646,7 +676,8 @@
       if (privacy) privacy.textContent = fa ? 'حریم خصوصی' : 'Privacy policy';
     }
 
-    for (const { track, el, audio, play } of musicCards) {
+    for (const { track, el, audio, play, msg } of musicCards) {
+      if (!msg.hidden) msg.textContent = fa ? 'فایل صوتی باز نشد. برای شنیدن قطعه، «مشاهده در یوتیوب» را بزنید.' : 'Audio unavailable. Use Watch on YouTube to listen.';
       const name = track[lang];
       el.querySelector('h3').textContent = name;
       el.querySelector('.watch').textContent = fa ? 'مشاهده در یوتیوب' : 'Watch on YouTube';
@@ -667,7 +698,18 @@
     if (img.complete && !img.naturalWidth) hide();
   }
 
-  hideBrokenImage($('banner'));
+  const banner = $('banner');
+  function recoverBanner() {
+    if (!banner.dataset.localTried) {
+      banner.dataset.localTried = 'yes';
+      banner.src = './banner.jpg';
+    } else {
+      banner.hidden = true;
+      $('banner-art').hidden = false;
+    }
+  }
+  banner.addEventListener('error', recoverBanner);
+  if (banner.complete && banner.naturalWidth === 0) recoverBanner();
   hideBrokenImage($('counter'), $('counter').parentElement);
 
   $('language').addEventListener('click', () => {
@@ -698,4 +740,6 @@
 })();
 </script>
 </body>
+</html>
+/body>
 </html>
